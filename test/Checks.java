@@ -23,6 +23,19 @@ public class Checks {
       throw new AssertionError();
     } catch (ArithmeticException expected) {
     }
+    var max = new Engine.Num(Long.MAX_VALUE);
+    try {
+      new Engine(new Engine.Bin("*", max, two), 0);
+      throw new AssertionError("overflow during constant folding");
+    } catch (ArithmeticException expected) {
+    }
+    var product = new Engine(new Engine.Bin("*", new Engine.Var(0), two), 1);
+    try {
+      product.run(3, Long.MIN_VALUE);
+      throw new AssertionError("overflow in the interpreter");
+    } catch (ArithmeticException expected) {
+    }
+    assert product.run(3, Long.MIN_VALUE / 2).equals(Long.MIN_VALUE);
     System.out.println("All assertions passed");
   }
 }
